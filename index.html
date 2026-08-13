@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LPM UIN SW - EDOM Generator</title>
+    <style>
+        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; background-color: #f1f5f9; }
+        iframe { border: none; width: 100%; height: 100%; }
+    </style>
+  
+     <!-- TAMBAHKAN SCRIPT INI -->
+    <script>
+        // Menangkap instruksi dari Iframe Google Apps Script
+        window.addEventListener('message', function(event) {
+            if (event.data && event.data.type === 'SET_PRINT_TITLE') {
+                document.title = event.data.title; // Ubah judul tab utama
+            }
+        });
+    </script>
+</head>
+<body>
+    <!-- Production -->
+    <iframe src="https://script.google.com/a/macros/uinkediri.ac.id/s/AKfycbxz6WJ2tOyhdE-b25HUY3lY4ucQGyv40ipdlWuQAYKGEujJfLtopaV3i1GdlC25h6w7/exec?embedded=true" allow="fullscreen; web-share"></iframe>
+    <!-- Development -->
+    <!-- <iframe src="https://script.google.com/macros/s/AKfycbzq3hHcNTvxHzQY06ZmzPA7csiY7ErUH5tnZOJMU_EU/dev?embedded=true" allow="fullscreen"></iframe> -->
+</body>
+</html>
