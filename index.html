@@ -50,42 +50,65 @@
 
     <!-- ================= APLIKASI ================= -->
     <div id="viewApp" hidden>
-      <section class="card periode">
-        <h2>Periode</h2>
-        <div class="row2">
-          <label>Semester
-            <select id="semester">
-              <option>Gasal</option>
-              <option>Genap</option>
-            </select>
-          </label>
-          <label>Tahun ajaran
-            <select id="tahun"></select>
-          </label>
-        </div>
-        <p id="periodeInfo" class="muted small"></p>
-      </section>
-
       <nav class="tabs" role="tablist">
-        <button class="tab active" data-tab="tabData">1. Data</button>
-        <button class="tab" data-tab="tabLaporan">2. Laporan</button>
+        <button class="tab active" data-tab="tabData">Tarik Data</button>
+        <button class="tab" data-tab="tabLaporan">Laporan</button>
         <button class="tab" data-tab="tabPengaturan">Pengaturan</button>
       </nav>
 
-      <!-- 1. DATA -->
-      <section id="tabData" class="card tabpane">
-        <h2>Ambil data dari SIAKAD</h2>
-        <p class="muted">Menarik "Rekap Kuesioner Per Dosen" seluruh UIN untuk periode di atas dan menyimpannya.
-          Data periode yang sama akan diganti.</p>
-        <button id="btnAmbil" class="primary block">Ambil data</button>
-        <div id="ambilMsg" class="msg"></div>
-        <h3>Data tersimpan</h3>
-        <ul id="listData" class="list"></ul>
-      </section>
+      <!-- TARIK DATA -->
+      <div id="tabData" class="tabpane">
+        <section class="card periode">
+          <h2>Tarik data dari SIAKAD</h2>
+          <p class="muted small">Menarik "Rekap Kuesioner Per Dosen" seluruh UIN. Data periode yang sama akan diganti
+            dengan hasil tarikan terbaru.</p>
+          <div class="row2">
+            <label>Semester
+              <select id="semester">
+                <option>Gasal</option>
+                <option>Genap</option>
+              </select>
+            </label>
+            <label>Tahun ajaran
+              <select id="tahun"></select>
+            </label>
+          </div>
+          <button id="btnAmbil" class="primary block">Tarik data</button>
+          <div id="ambilMsg" class="msg"></div>
+        </section>
 
-      <!-- 2. LAPORAN -->
+        <section class="card">
+          <h2>Data tersimpan</h2>
+          <ul id="listData" class="list"></ul>
+        </section>
+
+        <section id="cardLihat" class="card" hidden>
+          <div class="judul-baris">
+            <h2 id="lihatJudul">Data</h2>
+            <button id="btnTutupLihat" class="ghost kecil" aria-label="Tutup">✕</button>
+          </div>
+          <div class="row2">
+            <label>Cari dosen / kode
+              <input id="cariDosen" type="search" placeholder="Nama atau kode">
+            </label>
+            <label>Fakultas
+              <select id="filterFakultas"></select>
+            </label>
+          </div>
+          <p id="lihatInfo" class="muted small"></p>
+          <div class="tabel-wrap">
+            <table id="tabelData" class="tabel"></table>
+          </div>
+        </section>
+      </div>
+
+      <!-- LAPORAN -->
       <section id="tabLaporan" class="card tabpane" hidden>
         <h2>Buat laporan</h2>
+        <label>Periode data
+          <select id="periodeLaporan"></select>
+        </label>
+        <p id="periodeLaporanInfo" class="muted small"></p>
         <label>Fakultas
           <select id="fakultas"></select>
         </label>

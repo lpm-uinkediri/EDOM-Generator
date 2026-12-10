@@ -53,7 +53,7 @@
     return e;
   }
 
-  // ---------------- Periode ----------------
+  // ---------------- Periode & format ----------------
   function isiPeriodeDefault() {
     const now = new Date();
     const tahunIni = now.getFullYear();
@@ -62,27 +62,27 @@
       sel.append(el('option', { value: t, text: t + '/' + (t + 1) }));
     }
     // Jan–Jul: Gasal tahun lalu sudah selesai; Agu–Des: Genap tahun lalu sudah selesai
-    const bulan = now.getMonth() + 1;
-    $('semester').value = bulan <= 7 ? 'Gasal' : 'Genap';
+    $('semester').value = now.getMonth() + 1 <= 7 ? 'Gasal' : 'Genap';
     sel.value = tahunIni - 1;
     const hariIni = now.toISOString().slice(0, 10);
     ['tglMulai', 'tglSelesai', 'tglPengesahan'].forEach((id) => { $(id).value = hariIni; });
-    infoPeriode();
   }
 
   function periode() {
     return { semester: $('semester').value, tahun: parseInt($('tahun').value, 10) };
   }
 
-  function labelId(id) {
-    const t = parseInt(id.slice(0, 4), 10);
-    return (id.slice(4) === '1' ? 'Gasal ' : 'Genap ') + t + '/' + (t + 1);
+  /** ISO -> "10 Des 2026, 10.45 WIB" */
+  function waktuWib(iso) {
+    if (!iso) return '-';
+    try {
+      return new Date(iso).toLocaleString('id-ID', {
+        timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      }) + ' WIB';
+    } catch (e) { return iso; }
   }
 
-  function infoPeriode() {
-    const p = periode();
-    $('periodeInfo').textContent = 'Semester ' + p.semester + ' Tahun Akademik ' + p.tahun + '/' + (p.tahun + 1);
-  }
+  const ANGKA = (v) => (v === '' || v == null ? '-' : Number(v).toFixed(4));
 
   // ---------------- Login ----------------
   async function muatCaptcha() {
@@ -151,20 +151,46 @@
     }
   }
 
-  // ---------------- Data ----------------
+  // ---------------- Tarik data ----------------
   function tampilkanData(list) {
+    state.dataTersimpan = list;
     const ul = $('listData');
     ul.innerHTML = '';
-    if (!list.length) { ul.append(el('li', { class: 'muted', text: 'Belum ada data.' })); return; }
-    list.forEach((x) => ul.append(el('li', { text: labelId(x.idperiode) + ' — ' + x.jumlah + ' dosen' })));
+    if (!list.length) ul.append(el('li', { class: 'muted', text: 'Belum ada data. Tarik data terlebih dahulu.' }));
+    list.forEach((x) => {
+      const btn = el('button', { type: 'button', text: 'Lihat data' });
+      btn.addEventListener('click', () => lihatData(x.idperiode));
+      const info = 'Ditarik ' + waktuWib(x.waktu) + (x.oleh ? ' oleh ' + x.oleh : '') +
+        (x.kali > 1 ? ' · ' + x.kali + '× penarikan' : '');
+      ul.append(el('li', { class: 'item-data' },
+        el('div', {}, el('strong', { text: x.label + ' — ' + x.jumlah + ' dosen' }), el('small', { text: info })),
+        btn));
+    });
+
+    // Pilihan periode di menu Laporan = periode yang datanya sudah ditarik
+    const sel = $('periodeLaporan');
+    const lama = sel.value;
+    sel.innerHTML = '';
+    if (!list.length) sel.append(el('option', { value: '', text: 'Belum ada data — tarik data dulu' }));
+    list.forEach((x) => sel.append(el('option', { value: x.idperiode, text: x.label })));
+    if (lama && list.some((x) => x.idperiode === lama)) sel.value = lama;
+    infoPeriodeLaporan();
+  }
+
+  function infoPeriodeLaporan() {
+    const x = (state.dataTersimpan || []).find((d) => d.idperiode === $('periodeLaporan').value);
+    $('periodeLaporanInfo').textContent = x
+      ? x.jumlah + ' dosen · data ditarik ' + waktuWib(x.waktu) + (x.oleh ? ' oleh ' + x.oleh : '')
+      : '';
+    $('btnGenerate').disabled = !x;
   }
 
   async function ambilData() {
     pesan('ambilMsg', '');
-    sibuk('Mengambil data dari SIAKAD…');
+    sibuk('Menarik data dari SIAKAD…');
     try {
       const d = await api('ambilData', periode());
-      let t = d.periode + ': ' + d.jumlah + ' baris dosen tersimpan.\n' +
+      let t = d.periode + ': ' + d.jumlah + ' dosen tersimpan (' + waktuWib(d.waktu) + ').\n' +
         Object.entries(d.perFakultas).map(([f, n]) => '• ' + f + ': ' + n).join('\n');
       const asing = Object.entries(d.tidakDikenal);
       if (asing.length) {
@@ -172,13 +198,60 @@
           asing.map(([k, n]) => '• ' + k + ' (' + n + ' dosen)').join('\n');
       }
       pesan('ambilMsg', t, asing.length ? 'err' : 'ok');
-      const init = await api('init');
-      tampilkanData(init.dataTersimpan);
+      tampilkanData(d.dataTersimpan);
     } catch (e) {
       pesan('ambilMsg', e.message, 'err');
     } finally {
       sibuk(null);
     }
+  }
+
+  // ---------------- Lihat data per periode ----------------
+  async function lihatData(idperiode) {
+    sibuk('Memuat data…');
+    try {
+      const d = await api('lihatData', { idperiode });
+      state.lihat = d;
+      $('lihatJudul').textContent = 'Data ' + d.periode.replace('Semester ', '');
+      const fak = [...new Set(d.baris.map((r) => r[3]))].sort();
+      const sel = $('filterFakultas');
+      sel.innerHTML = '';
+      sel.append(el('option', { value: '', text: 'Semua fakultas' }));
+      fak.forEach((f) => sel.append(el('option', { value: f, text: f })));
+      $('cariDosen').value = '';
+      $('cardLihat').hidden = false;
+      renderTabel();
+      $('cardLihat').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) {
+      pesan('ambilMsg', e.message, 'err');
+    } finally {
+      sibuk(null);
+    }
+  }
+
+  function renderTabel() {
+    const d = state.lihat;
+    if (!d) return;
+    const q = $('cariDosen').value.trim().toLowerCase();
+    const f = $('filterFakultas').value;
+    const rows = d.baris.filter((r) =>
+      (!f || r[3] === f) && (!q || String(r[0]).toLowerCase().includes(q) || String(r[1]).toLowerCase().includes(q)));
+
+    const t = $('tabelData');
+    t.innerHTML = '';
+    const head = el('tr', {});
+    d.kolom.forEach((k, i) => head.append(el('th', { class: i >= 4 ? 'num' : '', text: k })));
+    t.append(el('thead', {}, head));
+    const tb = document.createElement('tbody');
+    const frag = document.createDocumentFragment();
+    rows.forEach((r) => {
+      const tr = document.createElement('tr');
+      r.forEach((v, i) => tr.append(el('td', { class: i === 1 ? 'nama' : i >= 4 ? 'num' : '', text: i >= 4 ? ANGKA(v) : v })));
+      frag.append(tr);
+    });
+    tb.append(frag);
+    t.append(tb);
+    $('lihatInfo').textContent = 'Menampilkan ' + rows.length + ' dari ' + d.baris.length + ' dosen.';
   }
 
   // ---------------- Laporan ----------------
@@ -199,7 +272,7 @@
       const li = el('li', { text: daftar[i] + ': ' });
       ul.append(li);
       try {
-        const d = await api('generate', Object.assign({ fakultas: daftar[i] }, periode(), tgl));
+        const d = await api('generate', Object.assign({ fakultas: daftar[i], idperiode: $('periodeLaporan').value }, tgl));
         li.textContent = d.fakultas + ' — rata-rata ' + d.rataRata + ' (' + d.jumlahProdi + ' prodi)';
         li.append(el('br'), el('a', { href: d.pdfUrl, target: '_blank', rel: 'noopener', text: 'PDF' }),
           el('a', { href: d.docUrl, target: '_blank', rel: 'noopener', text: 'Google Doc' }));
@@ -210,6 +283,7 @@
     }
     sibuk(null);
     $('btnGenerate').disabled = false;
+    infoPeriodeLaporan();
   }
 
   // ---------------- Pengaturan ----------------
@@ -281,8 +355,10 @@
   // ---------------- Mulai ----------------
   document.addEventListener('DOMContentLoaded', async () => {
     isiPeriodeDefault();
-    $('semester').addEventListener('change', infoPeriode);
-    $('tahun').addEventListener('change', infoPeriode);
+    $('periodeLaporan').addEventListener('change', infoPeriodeLaporan);
+    $('cariDosen').addEventListener('input', renderTabel);
+    $('filterFakultas').addEventListener('change', renderTabel);
+    $('btnTutupLihat').addEventListener('click', () => { $('cardLihat').hidden = true; state.lihat = null; });
     $('formLogin').addEventListener('submit', login);
     $('btnCaptcha').addEventListener('click', muatCaptcha);
     $('btnLogout').addEventListener('click', () => keluar());

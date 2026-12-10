@@ -45,7 +45,8 @@ input, select {
   border: 1px solid #c8d1cc; border-radius: 8px; font-size: 16px; background: #fff; color: inherit;
 }
 input:focus, select:focus { outline: 2px solid #7fbf9f; border-color: var(--hijau); }
-.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+input, select { min-width: 0; max-width: 100%; }
 .row2 label { margin-top: 12px; }
 button { font: inherit; cursor: pointer; }
 .primary {
@@ -89,3 +90,17 @@ button { font: inherit; cursor: pointer; }
 }
 @keyframes putar { to { transform: rotate(360deg); } }
 @media (max-width: 380px) { .row2 { grid-template-columns: 1fr; } }
+.judul-baris { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.judul-baris h2 { margin: 0; }
+.ghost.kecil { font-size: 16px; padding: 6px 12px; }
+.item-data { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.item-data strong { display: block; font-size: 15px; }
+.item-data small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.item-data button { flex-shrink: 0; border: 1px solid var(--hijau); color: var(--hijau); background: #fff;
+  border-radius: 8px; padding: 6px 12px; font-weight: 600; font-size: 13px; }
+.tabel-wrap { overflow: auto; max-height: 60vh; margin-top: 8px; border: 1px solid var(--garis); border-radius: 8px; }
+.tabel { border-collapse: collapse; font-size: 13px; width: 100%; min-width: 640px; }
+.tabel th, .tabel td { padding: 6px 8px; border-bottom: 1px solid var(--garis); text-align: left; white-space: nowrap; }
+.tabel th { position: sticky; top: 0; background: var(--hijau-muda); z-index: 1; }
+.tabel td.num, .tabel th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tabel td.nama { white-space: normal; min-width: 180px; }

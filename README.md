@@ -9,8 +9,9 @@ yang alamatnya diatur di `config.js`.
 
 ## Fitur
 1. **Masuk** dengan akun SIAKAD (username, password, captcha SIAKAD).
-2. **Data**: pilih periode lalu *Ambil data* dari SIAKAD.
-3. **Laporan**: pilih fakultas (atau semua), isi tanggal, *Buat laporan PDF*.
+2. **Tarik Data**: pilih periode lalu *Tarik data* dari SIAKAD. Setiap penarikan dicatat
+   (waktu dan pengguna); data tiap periode bisa dilihat, dicari, dan disaring per fakultas.
+3. **Laporan**: pilih periode yang sudah ditarik, fakultas (atau semua), isi tanggal, *Buat laporan PDF*.
 4. **Pengaturan**: target nilai institusi, penandatangan, logo/cap/TTD, folder output, warna grafik per fakultas.
 
 ## Berkas
