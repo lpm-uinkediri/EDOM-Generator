@@ -9,7 +9,7 @@ yang alamatnya diatur di `config.js`.
 
 ## Fitur
 1. **Data**: unggah file *Rekap Hasil Kuesioner Dosen* dari SIAKAD (Format EXCEL) **tanpa diganti namanya**,
-   mis. `20261210142104_-_rekap_kuesioner_per_dosen.xls`.
+   mis. `20261210142104 - rekap_kuesioner_per_dosen.xls`.
    - Periode dan cakupan (Perguruan Tinggi/Fakultas/Program Studi) dibaca dari isi file; dengan atau tanpa KOP sama saja.
    - Waktu ekspor diambil dari nama file (`20261210142104` = 10 Des 2026 14.21.04 WIB) dan dicatat bersama waktu unggah.
    - File cakupan *UIN KEDIRI* mengganti seluruh data periode itu; file fakultas/prodi hanya mengganti prodi yang ada di file.
