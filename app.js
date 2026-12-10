@@ -87,9 +87,13 @@
     list.forEach((x) => {
       const btn = el('button', { type: 'button', text: 'Lihat data' });
       btn.addEventListener('click', () => lihatData(x.idperiode));
-      const info = (x.waktuEkspor ? 'Ekspor SIAKAD ' + waktuWib(x.waktuEkspor, true) + ' · ' : '') +
-        'diunggah ' + waktuWib(x.waktuUnggah) + (x.cakupan ? ' · ' + x.cakupan : '') +
-        (x.kali > 1 ? ' · ' + x.kali + '× unggah' : '');
+      let info = (x.waktuEkspor ? 'Ekspor SIAKAD ' + waktuWib(x.waktuEkspor, true) : 'Waktu ekspor belum tercatat') +
+        (x.cakupan ? ' (' + x.cakupan + ')' : '') + ' · diunggah ' + waktuWib(x.waktuUnggah);
+      if (x.eksporTertua) {
+        info += x.eksporTertua === 'tanpa-waktu'
+          ? ' · sebagian data dari unggahan lama'
+          : ' · sebagian data dari ekspor ' + waktuWib(x.eksporTertua, true);
+      }
       ul.append(el('li', { class: 'item-data' },
         el('div', {}, el('strong', { text: x.label + ' — ' + x.jumlah + ' dosen' }), el('small', { text: info })),
         btn));
@@ -142,9 +146,19 @@
       baris(dl, 'Ekspor SIAKAD', waktuWib(waktuEkspor.toISOString(), true));
       baris(dl, 'Jumlah dosen', String(hasil.rows.length));
       const ada = (state.dataTersimpan || []).find((x) => x.idperiode === hasil.periode.idperiode);
+      const terakhir = ada && ada.waktuEkspor ? new Date(ada.waktuEkspor) : null;
+      if (terakhir && waktuEkspor.getTime() === terakhir.getTime()) {
+        dl.hidden = false;
+        throw new Error('File ini sudah pernah diunggah (ekspor ' + waktuWib(ada.waktuEkspor, true) + ').');
+      }
+      if (terakhir && waktuEkspor < terakhir) {
+        dl.hidden = false;
+        throw new Error('File ini lebih lama dari data tersimpan (ekspor ' + waktuWib(ada.waktuEkspor, true) +
+          '). Unduh ulang dari SIAKAD bila ingin memperbarui.');
+      }
       baris(dl, 'Akan', hasil.cakupan.jenis === 'Perguruan Tinggi'
         ? (ada ? 'mengganti seluruh data ' + hasil.periode.label + ' (' + ada.jumlah + ' dosen)' : 'menyimpan data baru')
-        : 'mengganti data prodi yang ada di file saja');
+        : 'memperbarui data prodi yang ada di file saja');
       dl.hidden = false;
       $('btnUnggah').disabled = false;
     } catch (e) {

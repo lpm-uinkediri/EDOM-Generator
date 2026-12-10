@@ -13,6 +13,8 @@ yang alamatnya diatur di `config.js`.
    - Periode dan cakupan (Perguruan Tinggi/Fakultas/Program Studi) dibaca dari isi file; dengan atau tanpa KOP sama saja.
    - Waktu ekspor diambil dari nama file (`20261210142104` = 10 Des 2026 14.21.04 WIB) dan dicatat bersama waktu unggah.
    - File cakupan *UIN KEDIRI* mengganti seluruh data periode itu; file fakultas/prodi hanya mengganti prodi yang ada di file.
+   - Per periode hanya disimpan **satu waktu ekspor terakhir**. File dengan waktu ekspor sama (sudah pernah diunggah)
+     atau lebih lama ditolak; file lebih baru diterima walau hanya untuk fakultas/prodi tertentu.
    - Data tiap periode bisa dilihat, dicari, dan disaring per fakultas.
 2. **Laporan**: pilih periode yang sudah diunggah, fakultas (atau semua), isi tanggal, *Buat laporan PDF*.
 3. **Pengaturan**: target nilai institusi, penandatangan, logo/cap/TTD, folder output, warna grafik per fakultas.
