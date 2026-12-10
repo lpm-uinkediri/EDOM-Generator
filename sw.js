@@ -1,5 +1,5 @@
 // Cache tampilan aplikasi agar cepat dibuka & bisa dipasang. Panggilan API tidak di-cache.
-const CACHE = 'edom-lpm-v9';
+const CACHE = 'edom-lpm-v10';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'parser.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png'];
 

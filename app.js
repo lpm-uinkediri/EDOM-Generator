@@ -79,12 +79,18 @@
   }
 
   // ---------------- Tarik data ----------------
-  function tampilkanData(list) {
+  const MAKS_SEMESTER = 10;
+
+  function tampilkanData(semua) {
+    // Urut periode terbaru dulu (20252 > 20251 > 20242 ...), tampilkan 10 semester terakhir
+    const list = (semua || []).slice().sort((a, b) => b.idperiode.localeCompare(a.idperiode)).slice(0, MAKS_SEMESTER);
     state.dataTersimpan = list;
     const ul = $('listData');
     ul.innerHTML = '';
     if (!list.length) ul.append(el('li', { class: 'muted', text: 'Belum ada data. Unggah file dari SIAKAD terlebih dahulu.' }));
-    list.forEach((x) => {
+    $('infoData').textContent = semua && semua.length > MAKS_SEMESTER
+      ? 'Menampilkan ' + MAKS_SEMESTER + ' semester terakhir dari ' + semua.length + ' periode tersimpan.' : '';
+    list.forEach((x, i) => {
       const btn = el('button', { type: 'button', text: 'Lihat data' });
       btn.addEventListener('click', () => lihatData(x.idperiode));
       let info = (x.waktuEkspor ? 'Ekspor SIAKAD ' + waktuWib(x.waktuEkspor, true) : 'Waktu ekspor belum tercatat') +
@@ -95,7 +101,8 @@
           : ' · sebagian data dari ekspor ' + waktuWib(x.eksporTertua, true);
       }
       ul.append(el('li', { class: 'item-data' },
-        el('div', {}, el('strong', { text: x.label + ' — ' + x.jumlah + ' dosen' }), el('small', { text: info })),
+        el('span', { class: 'no-urut', text: String(i + 1) }),
+        el('div', { class: 'isi-data' }, el('strong', { text: x.label + ' — ' + x.jumlah + ' dosen' }), el('small', { text: info })),
         btn));
     });
 
