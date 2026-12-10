@@ -19,66 +19,39 @@
         <small>UIN Syekh Wasil Kediri</small>
       </div>
     </div>
-    <div id="userBox" class="user" hidden>
-      <span id="userName"></span>
-      <button id="btnLogout" class="link">Keluar</button>
-    </div>
   </header>
 
   <main>
-    <!-- ================= LOGIN ================= -->
-    <section id="viewLogin" class="card narrow" hidden>
-      <h1>Masuk</h1>
-      <p class="muted">Gunakan akun SIAKAD yang memiliki akses laporan Rekap Kuesioner.</p>
-      <form id="formLogin" autocomplete="on">
-        <label>Username SIAKAD
-          <input id="userid" name="username" autocomplete="username" required>
-        </label>
-        <label>Password
-          <input id="password" type="password" autocomplete="current-password" required>
-        </label>
-        <label>Kode captcha</label>
-        <div class="captcha">
-          <img id="captchaImg" alt="Captcha">
-          <button type="button" id="btnCaptcha" class="ghost" title="Muat ulang captcha">↻</button>
-        </div>
-        <input id="captcha" inputmode="text" autocomplete="off" required placeholder="Ketik kode di atas">
-        <button type="submit" id="btnLogin" class="primary block">Masuk</button>
-        <div id="loginMsg" class="msg"></div>
-      </form>
-    </section>
-
     <!-- ================= APLIKASI ================= -->
-    <div id="viewApp" hidden>
+    <div id="viewApp">
       <nav class="tabs" role="tablist">
-        <button class="tab active" data-tab="tabData">Tarik Data</button>
+        <button class="tab active" data-tab="tabData">Data</button>
         <button class="tab" data-tab="tabLaporan">Laporan</button>
         <button class="tab" data-tab="tabPengaturan">Pengaturan</button>
       </nav>
 
-      <!-- TARIK DATA -->
+      <!-- DATA -->
       <div id="tabData" class="tabpane">
         <section class="card periode">
-          <h2>Tarik data dari SIAKAD</h2>
-          <p class="muted small">Menarik "Rekap Kuesioner Per Dosen" seluruh UIN. Data periode yang sama akan diganti
-            dengan hasil tarikan terbaru.</p>
-          <div class="row2">
-            <label>Semester
-              <select id="semester">
-                <option>Gasal</option>
-                <option>Genap</option>
-              </select>
-            </label>
-            <label>Tahun ajaran
-              <select id="tahun"></select>
-            </label>
-          </div>
-          <button id="btnAmbil" class="primary block">Tarik data</button>
+          <h2>Unggah file dari SIAKAD</h2>
+          <ol class="langkah">
+            <li>SIAKAD › Laporan › <strong>Rekap Hasil Kuesioner Dosen</strong>.</li>
+            <li>Pilih periode, Program Studi <em>UIN KEDIRI</em> (atau fakultas/prodi), Format <strong>EXCEL</strong>, lalu Tampilkan.</li>
+            <li>Unggah file hasil unduhan tanpa diganti namanya, mis. <code>20261210142104_-_rekap_kuesioner_per_dosen.xls</code>.</li>
+          </ol>
+          <label>File laporan
+            <input id="fileRekap" type="file" accept=".xls,application/vnd.ms-excel">
+          </label>
+          <dl id="pratinjau" class="pratinjau" hidden></dl>
+          <button id="btnUnggah" class="primary block" disabled>Simpan data</button>
           <div id="ambilMsg" class="msg"></div>
         </section>
 
         <section class="card">
-          <h2>Data tersimpan</h2>
+          <div class="judul-baris">
+            <h2>Data tersimpan</h2>
+            <button id="btnMuatUlang" class="ghost kecil" title="Muat ulang">↻</button>
+          </div>
           <ul id="listData" class="list"></ul>
         </section>
 
@@ -141,6 +114,7 @@
   <div id="busy" class="busy" hidden><div class="spinner"></div><p id="busyText">Memproses…</p></div>
 
   <script src="config.js"></script>
+  <script src="parser.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

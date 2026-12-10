@@ -8,16 +8,24 @@ pengambilan data, dan pembuatan laporan — dijalankan oleh web app Google Apps 
 yang alamatnya diatur di `config.js`.
 
 ## Fitur
-1. **Masuk** dengan akun SIAKAD (username, password, captcha SIAKAD).
-2. **Tarik Data**: pilih periode lalu *Tarik data* dari SIAKAD. Setiap penarikan dicatat
-   (waktu dan pengguna); data tiap periode bisa dilihat, dicari, dan disaring per fakultas.
-3. **Laporan**: pilih periode yang sudah ditarik, fakultas (atau semua), isi tanggal, *Buat laporan PDF*.
-4. **Pengaturan**: target nilai institusi, penandatangan, logo/cap/TTD, folder output, warna grafik per fakultas.
+1. **Data**: unggah file *Rekap Hasil Kuesioner Dosen* dari SIAKAD (Format EXCEL) **tanpa diganti namanya**,
+   mis. `20261210142104_-_rekap_kuesioner_per_dosen.xls`.
+   - Periode dan cakupan (Perguruan Tinggi/Fakultas/Program Studi) dibaca dari isi file; dengan atau tanpa KOP sama saja.
+   - Waktu ekspor diambil dari nama file (`20261210142104` = 10 Des 2026 14.21.04 WIB) dan dicatat bersama waktu unggah.
+   - File cakupan *UIN KEDIRI* mengganti seluruh data periode itu; file fakultas/prodi hanya mengganti prodi yang ada di file.
+   - Per periode hanya disimpan **satu waktu ekspor terakhir**. File dengan waktu ekspor sama (sudah pernah diunggah)
+     atau lebih lama ditolak; file lebih baru diterima walau hanya untuk fakultas/prodi tertentu.
+   - Data tiap periode bisa dilihat, dicari, dan disaring per fakultas.
+2. **Laporan**: pilih periode yang sudah diunggah, fakultas (atau semua), isi tanggal, *Buat laporan PDF*.
+3. **Pengaturan**: target nilai institusi, penandatangan, logo/cap/TTD, folder output, warna grafik per fakultas.
+
+Saat ini aplikasi **tanpa login**: siapa pun yang tahu alamatnya bisa mengunggah data dan membuat laporan.
 
 ## Berkas
 | Berkas | Fungsi |
 |---|---|
 | `index.html`, `style.css`, `app.js` | Tampilan dan logika aplikasi |
+| `parser.js` | Pembaca file laporan SIAKAD (tabel, periode, cakupan, waktu dari nama file) |
 | `config.js` | Alamat web app Apps Script (`.../exec`) |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Agar bisa dipasang di HP (PWA) |
 
