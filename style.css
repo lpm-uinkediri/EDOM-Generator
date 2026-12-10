@@ -25,7 +25,9 @@ body {
   background: var(--hijau); color: #fff;
 }
 .brand { display: flex; align-items: center; gap: 10px; }
-.brand img { border-radius: 8px; background: #fff; }
+.logo-wrap { display: flex; align-items: center; gap: 6px; padding: 4px 8px; background: #fff; border-radius: 10px; }
+.logo-wrap img { height: 36px; width: auto; display: block; }
+.logo-wrap:empty { display: none; }
 .brand small { display: block; opacity: .8; font-size: 12px; }
 .user { display: flex; align-items: center; gap: 10px; font-size: 14px; min-width: 0; }
 .user span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40vw; }
