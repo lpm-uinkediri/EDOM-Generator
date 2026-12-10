@@ -2,7 +2,7 @@
   'use strict';
 
   const $ = (id) => document.getElementById(id);
-  const state = { token: null, loginId: null, fakultas: [] };
+  const state = { token: null, fakultas: [], email: '' };
 
   // ---------------- Penyimpanan token (aman bila storage diblokir) ----------------
   const store = {
@@ -84,39 +84,44 @@
 
   const ANGKA = (v) => (v === '' || v == null ? '-' : Number(v).toFixed(4));
 
-  // ---------------- Login ----------------
-  async function muatCaptcha() {
-    $('captchaImg').removeAttribute('src');
-    $('captcha').value = '';
+  // ---------------- Login (kode via email) ----------------
+  function langkahEmail() {
+    $('formEmail').hidden = false;
+    $('formKode').hidden = true;
+    $('kode').value = '';
+  }
+
+  async function mintaKode(ev) {
+    ev.preventDefault();
+    pesan('loginMsg', '');
+    $('btnKode').disabled = true;
     try {
-      const d = await api('captcha');
-      state.loginId = d.loginId;
-      $('captchaImg').src = d.captcha;
+      const d = await api('mintaKode', { email: $('email').value.trim() });
+      store.set('edomEmail', d.email);
+      $('infoKode').textContent = 'Kode dikirim ke ' + d.email + ' (berlaku ' + d.berlakuMenit + ' menit). Periksa juga folder Spam.';
+      $('formEmail').hidden = true;
+      $('formKode').hidden = false;
+      $('kode').focus();
     } catch (e) {
       pesan('loginMsg', e.message, 'err');
+    } finally {
+      $('btnKode').disabled = false;
     }
   }
 
   async function login(ev) {
     ev.preventDefault();
     pesan('loginMsg', '');
-    $('btnLogin').disabled = true;
+    $('btnMasuk').disabled = true;
     try {
-      const d = await api('login', {
-        loginId: state.loginId,
-        userid: $('userid').value,
-        password: $('password').value,
-        captcha: $('captcha').value
-      });
-      $('password').value = '';
+      const d = await api('masuk', { email: $('email').value.trim(), kode: $('kode').value.trim() });
       state.token = d.token;
       store.set('edomToken', d.token);
       await masuk();
     } catch (e) {
       pesan('loginMsg', e.message, 'err');
-      muatCaptcha();
     } finally {
-      $('btnLogin').disabled = false;
+      $('btnMasuk').disabled = false;
     }
   }
 
@@ -127,8 +132,9 @@
     $('viewApp').hidden = true;
     $('userBox').hidden = true;
     $('viewLogin').hidden = false;
-    if (alasan) pesan('loginMsg', alasan, 'err');
-    muatCaptcha();
+    $('email').value = store.get('edomEmail') || '';
+    langkahEmail();
+    pesan('loginMsg', alasan || '', alasan ? 'err' : '');
   }
 
   async function masuk() {
@@ -143,6 +149,8 @@
       d.fakultas.forEach((f) => sel.append(el('option', { value: f, text: f })));
       sel.append(el('option', { value: '__semua__', text: 'Semua fakultas (' + d.fakultas.length + ' laporan)' }));
       tampilkanData(d.dataTersimpan);
+      state.email = d.email;
+      tampilkanBookmarklet(d.kunci);
       $('viewLogin').hidden = true;
       $('viewApp').hidden = false;
       $('userBox').hidden = false;
@@ -161,6 +169,7 @@
       const btn = el('button', { type: 'button', text: 'Lihat data' });
       btn.addEventListener('click', () => lihatData(x.idperiode));
       const info = 'Ditarik ' + waktuWib(x.waktu) + (x.oleh ? ' oleh ' + x.oleh : '') +
+        (x.sumber ? ' (' + x.sumber + ')' : '') +
         (x.kali > 1 ? ' · ' + x.kali + '× penarikan' : '');
       ul.append(el('li', { class: 'item-data' },
         el('div', {}, el('strong', { text: x.label + ' — ' + x.jumlah + ' dosen' }), el('small', { text: info })),
@@ -185,11 +194,93 @@
     $('btnGenerate').disabled = !x;
   }
 
-  async function ambilData() {
-    pesan('ambilMsg', '');
-    sibuk('Menarik data dari SIAKAD…');
+  // ---------------- Bookmarklet ----------------
+  function baseApp() { return location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, ''); }
+
+  function kodeBookmarklet(kunci) {
+    return "javascript:(function(){window.EDOM_KUNCI='" + kunci + "';window.EDOM_API='" + window.EDOM_API_URL +
+      "';var s=document.createElement('script');s.src='" + baseApp() + "kirim.js?v='+Date.now();document.body.appendChild(s);})();";
+  }
+
+  /** info = {ada, dibuat} dari server; kunci mentah hanya ada di perangkat yang membuatnya */
+  function tampilkanBookmarklet(info) {
+    const area = $('bmArea');
+    area.innerHTML = '';
+    const simpan = store.get('edomKunci:' + state.email);
+    const btnBuat = el('button', { type: 'button', class: 'primary block', text: 'Buat bookmarklet' });
+    btnBuat.addEventListener('click', buatBookmarklet);
+
+    if (simpan && info && info.ada) {
+      const a = el('a', { class: 'bm-link', href: kodeBookmarklet(simpan), title: 'Seret ke bookmarks bar' }, 'Kirim ke EDOM');
+      a.addEventListener('click', (e) => { e.preventDefault(); pesan('bmMsg', 'Jangan diklik di sini: seret tombol kuning ke bookmarks bar, lalu klik dari tab SIAKAD.', 'err'); });
+      const ol = el('ol', { class: 'langkah' },
+        el('li', { text: 'Seret tombol kuning ke bookmarks bar Chrome (Ctrl+Shift+B untuk menampilkannya).' }),
+        el('li', { text: 'Buka SIAKAD, login dan pilih role Admin LPM.' }),
+        el('li', { text: 'Klik bookmark "Kirim ke EDOM", pilih periode, lalu Kirim.' }),
+        el('li', { text: 'Kembali ke sini dan tekan ↻ pada Data tersimpan.' }));
+      const ulang = el('button', { type: 'button', class: 'ghost block-link', text: 'Buat ulang (bookmark lama tidak berlaku)' });
+      ulang.addEventListener('click', buatBookmarklet);
+      area.append(a, ol, el('p', { class: 'kecil-teks', text: 'Bookmark ini berisi kunci pribadi Anda. Jangan dibagikan.' }), ulang,
+        el('div', { id: 'bmMsg', class: 'msg' }));
+      return;
+    }
+    if (info && info.ada) {
+      area.append(el('p', { class: 'muted small', text: 'Bookmarklet Anda dibuat ' + waktuWib(info.dibuat) +
+        '. Jika sudah terpasang di browser, langsung pakai saja. Untuk memasang di perangkat ini, buat ulang (bookmark lama tidak berlaku).' }));
+      btnBuat.textContent = 'Buat ulang bookmarklet';
+    }
+    area.append(btnBuat, el('div', { id: 'bmMsg', class: 'msg' }));
+  }
+
+  async function buatBookmarklet() {
+    sibuk('Membuat bookmarklet…');
     try {
-      const d = await api('ambilData', periode());
+      const d = await api('buatKunci');
+      store.set('edomKunci:' + state.email, d.kunci);
+      tampilkanBookmarklet({ ada: true });
+    } catch (e) {
+      pesan('bmMsg', e.message, 'err');
+    } finally {
+      sibuk(null);
+    }
+  }
+
+  // ---------------- Unggah file export SIAKAD ----------------
+  async function pilihFile() {
+    pesan('ambilMsg', '');
+    state.unggah = null;
+    $('btnUnggah').disabled = true;
+    const f = $('fileRekap').files[0];
+    if (!f) return;
+    try {
+      const html = await f.text();
+      const hasil = window.EdomParser.parseRekap(html);
+      if (!hasil.rows.length) throw new Error('File ini bukan laporan Rekap Kuesioner Per Dosen, atau isinya kosong.');
+      state.unggah = hasil;
+      if (hasil.periode) {
+        const id = hasil.periode.idperiode;
+        $('semester').value = id.slice(4) === '1' ? 'Gasal' : 'Genap';
+        $('tahun').value = id.slice(0, 4);
+      }
+      pesan('ambilMsg', hasil.rows.length + ' dosen terbaca' +
+        (hasil.periode ? ' · periode ' + hasil.periode.label + ' (dari file)' : ' · periode tidak tertulis di file, pilih manual') + '.', 'ok');
+      $('btnUnggah').disabled = false;
+    } catch (e) {
+      pesan('ambilMsg', e.message, 'err');
+    }
+  }
+
+  async function unggahData() {
+    if (!state.unggah) return;
+    const p = periode();
+    const idperiode = String(p.tahun) + (p.semester === 'Gasal' ? '1' : '2');
+    if (state.unggah.periode && state.unggah.periode.idperiode !== idperiode) {
+      pesan('ambilMsg', 'Periode pilihan tidak sama dengan periode di file (' + state.unggah.periode.label + ').', 'err');
+      return;
+    }
+    sibuk('Mengirim ' + state.unggah.rows.length + ' dosen…');
+    try {
+      const d = await api('kirimData', { idperiode, rows: state.unggah.rows });
       let t = d.periode + ': ' + d.jumlah + ' dosen tersimpan (' + waktuWib(d.waktu) + ').\n' +
         Object.entries(d.perFakultas).map(([f, n]) => '• ' + f + ': ' + n).join('\n');
       const asing = Object.entries(d.tidakDikenal);
@@ -199,11 +290,21 @@
       }
       pesan('ambilMsg', t, asing.length ? 'err' : 'ok');
       tampilkanData(d.dataTersimpan);
+      $('fileRekap').value = '';
+      state.unggah = null;
+      $('btnUnggah').disabled = true;
     } catch (e) {
       pesan('ambilMsg', e.message, 'err');
     } finally {
       sibuk(null);
     }
+  }
+
+  async function muatUlangData() {
+    sibuk('Memuat…');
+    try { tampilkanData((await api('init')).dataTersimpan); }
+    catch (e) { pesan('ambilMsg', e.message, 'err'); }
+    finally { sibuk(null); }
   }
 
   // ---------------- Lihat data per periode ----------------
@@ -359,10 +460,13 @@
     $('cariDosen').addEventListener('input', renderTabel);
     $('filterFakultas').addEventListener('change', renderTabel);
     $('btnTutupLihat').addEventListener('click', () => { $('cardLihat').hidden = true; state.lihat = null; });
-    $('formLogin').addEventListener('submit', login);
-    $('btnCaptcha').addEventListener('click', muatCaptcha);
+    $('formEmail').addEventListener('submit', mintaKode);
+    $('formKode').addEventListener('submit', login);
+    $('btnGantiEmail').addEventListener('click', langkahEmail);
+    $('fileRekap').addEventListener('change', pilihFile);
+    $('btnUnggah').addEventListener('click', unggahData);
+    $('btnMuatUlang').addEventListener('click', muatUlangData);
     $('btnLogout').addEventListener('click', () => keluar());
-    $('btnAmbil').addEventListener('click', ambilData);
     $('btnGenerate').addEventListener('click', generate);
     $('formSetting').addEventListener('submit', simpanPengaturan);
     document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => bukaTab(b.dataset.tab)));

@@ -29,23 +29,22 @@
     <!-- ================= LOGIN ================= -->
     <section id="viewLogin" class="card narrow" hidden>
       <h1>Masuk</h1>
-      <p class="muted">Gunakan akun SIAKAD yang memiliki akses laporan Rekap Kuesioner.</p>
-      <form id="formLogin" autocomplete="on">
-        <label>Username SIAKAD
-          <input id="userid" name="username" autocomplete="username" required>
+      <p class="muted">Khusus admin LPM. Kode masuk dikirim ke email Anda.</p>
+      <form id="formEmail">
+        <label>Email
+          <input id="email" type="email" autocomplete="email" inputmode="email" required>
         </label>
-        <label>Password
-          <input id="password" type="password" autocomplete="current-password" required>
-        </label>
-        <label>Kode captcha</label>
-        <div class="captcha">
-          <img id="captchaImg" alt="Captcha">
-          <button type="button" id="btnCaptcha" class="ghost" title="Muat ulang captcha">↻</button>
-        </div>
-        <input id="captcha" inputmode="text" autocomplete="off" required placeholder="Ketik kode di atas">
-        <button type="submit" id="btnLogin" class="primary block">Masuk</button>
-        <div id="loginMsg" class="msg"></div>
+        <button type="submit" id="btnKode" class="primary block">Kirim kode</button>
       </form>
+      <form id="formKode" hidden>
+        <p class="muted small" id="infoKode"></p>
+        <label>Kode 6 angka
+          <input id="kode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+        </label>
+        <button type="submit" id="btnMasuk" class="primary block">Masuk</button>
+        <button type="button" id="btnGantiEmail" class="ghost block-link">Ganti email / kirim ulang kode</button>
+      </form>
+      <div id="loginMsg" class="msg"></div>
     </section>
 
     <!-- ================= APLIKASI ================= -->
@@ -59,9 +58,19 @@
       <!-- TARIK DATA -->
       <div id="tabData" class="tabpane">
         <section class="card periode">
-          <h2>Tarik data dari SIAKAD</h2>
-          <p class="muted small">Menarik "Rekap Kuesioner Per Dosen" seluruh UIN. Data periode yang sama akan diganti
-            dengan hasil tarikan terbaru.</p>
+          <h2>Tarik dari SIAKAD (laptop)</h2>
+          <p class="muted small">Pakai bookmark <strong>Kirim ke EDOM</strong> di tab SIAKAD yang sudah login sebagai
+            Admin LPM. Data diambil dengan sesi SIAKAD Anda sendiri.</p>
+          <div id="bmArea"></div>
+        </section>
+
+        <section class="card">
+          <h2>Unggah file export SIAKAD</h2>
+          <p class="muted small">Di SIAKAD: Laporan › Rekap Hasil Kuesioner Dosen, Program Studi <em>UIN KEDIRI</em>,
+            Format <em>EXCEL</em> atau <em>HTML</em>. Periode dibaca otomatis dari file.</p>
+          <label>File laporan
+            <input id="fileRekap" type="file" accept=".xls,.html,.htm,text/html,application/vnd.ms-excel">
+          </label>
           <div class="row2">
             <label>Semester
               <select id="semester">
@@ -73,12 +82,15 @@
               <select id="tahun"></select>
             </label>
           </div>
-          <button id="btnAmbil" class="primary block">Tarik data</button>
+          <button id="btnUnggah" class="primary block" disabled>Kirim data</button>
           <div id="ambilMsg" class="msg"></div>
         </section>
 
         <section class="card">
-          <h2>Data tersimpan</h2>
+          <div class="judul-baris">
+            <h2>Data tersimpan</h2>
+            <button id="btnMuatUlang" class="ghost kecil" title="Muat ulang">↻</button>
+          </div>
           <ul id="listData" class="list"></ul>
         </section>
 
@@ -141,6 +153,7 @@
   <div id="busy" class="busy" hidden><div class="spinner"></div><p id="busyText">Memproses…</p></div>
 
   <script src="config.js"></script>
+  <script src="parser.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

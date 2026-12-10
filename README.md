@@ -8,9 +8,12 @@ pengambilan data, dan pembuatan laporan — dijalankan oleh web app Google Apps 
 yang alamatnya diatur di `config.js`.
 
 ## Fitur
-1. **Masuk** dengan akun SIAKAD (username, password, captcha SIAKAD).
-2. **Tarik Data**: pilih periode lalu *Tarik data* dari SIAKAD. Setiap penarikan dicatat
-   (waktu dan pengguna); data tiap periode bisa dilihat, dicari, dan disaring per fakultas.
+1. **Masuk** dengan kode sekali pakai yang dikirim ke email admin (daftar admin ada di sheet `Admin`).
+2. **Tarik Data**, dua cara:
+   - **Bookmarklet "Kirim ke EDOM"** (laptop): login SIAKAD seperti biasa sebagai Admin LPM, klik bookmark,
+     pilih periode, Kirim. Data diambil dengan sesi SIAKAD Anda sendiri; aplikasi tidak pernah menerima password SIAKAD.
+   - **Unggah file** export Rekap Kuesioner Per Dosen (format Excel/HTML). Periode dibaca otomatis dari file.
+   Setiap kiriman dicatat (waktu, pengirim, sumber); data tiap periode bisa dilihat, dicari, dan disaring per fakultas.
 3. **Laporan**: pilih periode yang sudah ditarik, fakultas (atau semua), isi tanggal, *Buat laporan PDF*.
 4. **Pengaturan**: target nilai institusi, penandatangan, logo/cap/TTD, folder output, warna grafik per fakultas.
 
@@ -18,6 +21,8 @@ yang alamatnya diatur di `config.js`.
 | Berkas | Fungsi |
 |---|---|
 | `index.html`, `style.css`, `app.js` | Tampilan dan logika aplikasi |
+| `parser.js` | Pembaca tabel laporan SIAKAD (dipakai aplikasi dan bookmarklet) |
+| `kirim.js` | Skrip bookmarklet yang berjalan di tab SIAKAD |
 | `config.js` | Alamat web app Apps Script (`.../exec`) |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Agar bisa dipasang di HP (PWA) |
 
