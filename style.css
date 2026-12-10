@@ -24,7 +24,7 @@ body {
   padding: calc(10px + env(safe-area-inset-top)) 0 10px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
 }
-.topbar-in { max-width: 640px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 12px; }
+.topbar-in { max-width: 1280px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 12px; }
 .logo-box {
   flex-shrink: 0; display: flex; align-items: center; justify-content: center;
   width: 50px; height: 50px; background: #fff; border-radius: 10px;
@@ -35,7 +35,7 @@ body {
 .judul small { display: block; font-size: 12px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .user { display: flex; align-items: center; gap: 10px; font-size: 14px; min-width: 0; }
 .user span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40vw; }
-main { max-width: 640px; margin: 0 auto; padding: 16px; }
+main { max-width: 1280px; margin: 0 auto; padding: 16px; }
 .card {
   background: #fff; border: 1px solid var(--garis); border-radius: var(--radius);
   padding: 16px; margin-bottom: 14px;
@@ -99,7 +99,8 @@ button { font: inherit; cursor: pointer; }
 .judul-baris { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .judul-baris h2 { margin: 0; }
 .ghost.kecil { font-size: 16px; padding: 6px 12px; }
-.item-data { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.item-data { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.item-data .isi-data { flex: 1; min-width: 0; }
 .item-data strong { display: block; font-size: 15px; }
 .item-data small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
 .item-data button { flex-shrink: 0; border: 1px solid var(--hijau); color: var(--hijau); background: #fff;
@@ -119,3 +120,38 @@ button { font: inherit; cursor: pointer; }
 .pratinjau dt { color: var(--muted); }
 .pratinjau dd { margin: 0; font-weight: 600; word-break: break-word; }
 code { font-size: 12px; background: #fff; padding: 1px 4px; border-radius: 4px; word-break: break-all; }
+
+/* ---------- Nomor urut data tersimpan ---------- */
+.no-urut {
+  flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--hijau-muda); color: var(--hijau); font-weight: 700; font-size: 13px;
+}
+.list li.item-data:first-child .no-urut { background: var(--hijau); color: #fff; }
+
+/* ---------- Form laporan ---------- */
+.form-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 16px; }
+.form-grid > div > label, .form-grid > label { margin-top: 12px; }
+
+/* ---------- Layar lebar: manfaatkan lebar layar ---------- */
+@media (min-width: 900px) {
+  main { padding: 24px; }
+  .topbar-in { padding: 0 24px; }
+  .tabs { max-width: 560px; }
+  #tabData:not([hidden]) {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; align-items: start;
+  }
+  #tabData > .card { margin-bottom: 0; }
+  #cardLihat { grid-column: 1 / -1; }
+  .tabel { min-width: 0; }
+  .tabel-wrap { max-height: 70vh; }
+  .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #tabLaporan .primary.block { width: auto; min-width: 260px; }
+  #settingUmum { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+  .warna { max-width: 640px; }
+  #formSetting .primary.block { width: auto; min-width: 260px; }
+}
+@media (min-width: 1200px) {
+  .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #settingUmum { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
