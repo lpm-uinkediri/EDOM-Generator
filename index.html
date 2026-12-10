@@ -1,28 +1,146 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LPM UIN SW - EDOM Generator</title>
-    <style>
-        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; background-color: #f1f5f9; }
-        iframe { border: none; width: 100%; height: 100%; }
-    </style>
-  
-     <!-- TAMBAHKAN SCRIPT INI -->
-    <script>
-        // Menangkap instruksi dari Iframe Google Apps Script
-        window.addEventListener('message', function(event) {
-            if (event.data && event.data.type === 'SET_PRINT_TITLE') {
-                document.title = event.data.title; // Ubah judul tab utama
-            }
-        });
-    </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b5e3f">
+  <title>EDOM LPM</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Production -->
-    <iframe src="https://script.google.com/a/uinkediri.ac.id/macros/s/AKfycbxz6WJ2tOyhdE-b25HUY3lY4ucQGyv40ipdlWuQAYKGEujJfLtopaV3i1GdlC25h6w7/exec?embedded=true" allow="fullscreen; web-share"></iframe>
-    <!-- Development -->
-    <!-- <iframe src="https://script.google.com/macros/s/AKfycbzq3hHcNTvxHzQY06ZmzPA7csiY7ErUH5tnZOJMU_EU/dev?embedded=true" allow="fullscreen"></iframe> -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon-192.png" alt="" width="32" height="32">
+      <div>
+        <strong>EDOM LPM</strong>
+        <small>UIN Syekh Wasil Kediri</small>
+      </div>
+    </div>
+    <div id="userBox" class="user" hidden>
+      <span id="userName"></span>
+      <button id="btnLogout" class="link">Keluar</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= LOGIN ================= -->
+    <section id="viewLogin" class="card narrow" hidden>
+      <h1>Masuk</h1>
+      <p class="muted">Gunakan akun SIAKAD yang memiliki akses laporan Rekap Kuesioner.</p>
+      <form id="formLogin" autocomplete="on">
+        <label>Username SIAKAD
+          <input id="userid" name="username" autocomplete="username" required>
+        </label>
+        <label>Password
+          <input id="password" type="password" autocomplete="current-password" required>
+        </label>
+        <label>Kode captcha</label>
+        <div class="captcha">
+          <img id="captchaImg" alt="Captcha">
+          <button type="button" id="btnCaptcha" class="ghost" title="Muat ulang captcha">↻</button>
+        </div>
+        <input id="captcha" inputmode="text" autocomplete="off" required placeholder="Ketik kode di atas">
+        <button type="submit" id="btnLogin" class="primary block">Masuk</button>
+        <div id="loginMsg" class="msg"></div>
+      </form>
+    </section>
+
+    <!-- ================= APLIKASI ================= -->
+    <div id="viewApp" hidden>
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="tabData">Tarik Data</button>
+        <button class="tab" data-tab="tabLaporan">Laporan</button>
+        <button class="tab" data-tab="tabPengaturan">Pengaturan</button>
+      </nav>
+
+      <!-- TARIK DATA -->
+      <div id="tabData" class="tabpane">
+        <section class="card periode">
+          <h2>Tarik data dari SIAKAD</h2>
+          <p class="muted small">Menarik "Rekap Kuesioner Per Dosen" seluruh UIN. Data periode yang sama akan diganti
+            dengan hasil tarikan terbaru.</p>
+          <div class="row2">
+            <label>Semester
+              <select id="semester">
+                <option>Gasal</option>
+                <option>Genap</option>
+              </select>
+            </label>
+            <label>Tahun ajaran
+              <select id="tahun"></select>
+            </label>
+          </div>
+          <button id="btnAmbil" class="primary block">Tarik data</button>
+          <div id="ambilMsg" class="msg"></div>
+        </section>
+
+        <section class="card">
+          <h2>Data tersimpan</h2>
+          <ul id="listData" class="list"></ul>
+        </section>
+
+        <section id="cardLihat" class="card" hidden>
+          <div class="judul-baris">
+            <h2 id="lihatJudul">Data</h2>
+            <button id="btnTutupLihat" class="ghost kecil" aria-label="Tutup">✕</button>
+          </div>
+          <div class="row2">
+            <label>Cari dosen / kode
+              <input id="cariDosen" type="search" placeholder="Nama atau kode">
+            </label>
+            <label>Fakultas
+              <select id="filterFakultas"></select>
+            </label>
+          </div>
+          <p id="lihatInfo" class="muted small"></p>
+          <div class="tabel-wrap">
+            <table id="tabelData" class="tabel"></table>
+          </div>
+        </section>
+      </div>
+
+      <!-- LAPORAN -->
+      <section id="tabLaporan" class="card tabpane" hidden>
+        <h2>Buat laporan</h2>
+        <label>Periode data
+          <select id="periodeLaporan"></select>
+        </label>
+        <p id="periodeLaporanInfo" class="muted small"></p>
+        <label>Fakultas
+          <select id="fakultas"></select>
+        </label>
+        <div class="row2">
+          <label>Mulai EDOM <input type="date" id="tglMulai" required></label>
+          <label>Selesai EDOM <input type="date" id="tglSelesai" required></label>
+        </div>
+        <label>Tanggal pengesahan <input type="date" id="tglPengesahan" required></label>
+        <button id="btnGenerate" class="primary block">Buat laporan PDF</button>
+        <div id="genMsg" class="msg"></div>
+        <ul id="listHasil" class="list"></ul>
+      </section>
+
+      <!-- PENGATURAN -->
+      <section id="tabPengaturan" class="card tabpane" hidden>
+        <h2>Pengaturan laporan</h2>
+        <form id="formSetting">
+          <div id="settingUmum"></div>
+          <h3>Warna grafik per fakultas</h3>
+          <div id="settingWarna" class="warna"></div>
+          <button type="submit" class="primary block">Simpan pengaturan</button>
+          <div id="settingMsg" class="msg"></div>
+        </form>
+        <p class="muted small">Nama prodi di laporan (mis. "Ekonomi Syari`ah") dan singkatannya diatur di sheet
+          <a id="linkSheet" target="_blank" rel="noopener">Prodi</a>.</p>
+      </section>
+    </div>
+  </main>
+
+  <div id="busy" class="busy" hidden><div class="spinner"></div><p id="busyText">Memproses…</p></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
