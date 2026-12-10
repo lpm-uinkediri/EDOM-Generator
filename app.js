@@ -68,7 +68,8 @@
       state.fakultas = d.fakultas;
       const sel = $('fakultas');
       sel.innerHTML = '';
-      d.fakultas.forEach((f) => sel.append(el('option', { value: f, text: f })));
+      // Urutan & nomor dari server: 1. FEBI, 2. Tarbiyah, 3. FUDA, 4. Fasya, 5. Pascasarjana
+      d.fakultas.forEach((f, i) => sel.append(el('option', { value: f, text: (i + 1) + '. ' + f })));
       sel.append(el('option', { value: '__semua__', text: 'Semua fakultas (' + d.fakultas.length + ' laporan)' }));
       tampilkanData(d.dataTersimpan);
     } catch (e) {
@@ -275,7 +276,7 @@
       ul.append(li);
       try {
         const d = await api('generate', Object.assign({ fakultas: daftar[i], idperiode: $('periodeLaporan').value }, tgl));
-        li.textContent = d.fakultas + ' — rata-rata ' + d.rataRata + ' (' + d.jumlahProdi + ' prodi)';
+        li.textContent = (d.nomor ? d.nomor + '. ' : '') + d.fakultas + ' — rata-rata ' + d.rataRata + ' (' + d.jumlahProdi + ' prodi)';
         li.append(el('br'), el('a', { href: d.pdfUrl, target: '_blank', rel: 'noopener', text: 'PDF' }),
           el('a', { href: d.docUrl, target: '_blank', rel: 'noopener', text: 'Google Doc' }));
       } catch (e) {
