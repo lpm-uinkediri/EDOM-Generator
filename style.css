@@ -20,15 +20,21 @@ body {
 }
 .topbar {
   position: sticky; top: 0; z-index: 5;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
   background: var(--hijau); color: #fff;
+  padding: calc(10px + env(safe-area-inset-top)) 0 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
 }
-.brand { display: flex; align-items: center; gap: 10px; }
-.logo-wrap { display: flex; align-items: center; gap: 6px; padding: 4px 8px; background: #fff; border-radius: 10px; }
-.logo-wrap img { height: 36px; width: auto; display: block; }
+.topbar-in { max-width: 640px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 12px; }
+.logo-wrap {
+  flex-shrink: 0; display: flex; align-items: center; gap: 8px;
+  padding: 5px 10px; background: #fff; border-radius: 10px; height: 50px;
+}
+.logo-wrap img { height: 40px !important; width: auto !important; max-width: 48px; object-fit: contain; display: block; }
+.logo-wrap img + img { padding-left: 8px; border-left: 1px solid #dfe5e2; }
 .logo-wrap:empty { display: none; }
-.brand small { display: block; opacity: .8; font-size: 12px; }
+.judul { min-width: 0; line-height: 1.25; }
+.judul strong { display: block; font-size: 18px; letter-spacing: .2px; }
+.judul small { display: block; font-size: 12px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .user { display: flex; align-items: center; gap: 10px; font-size: 14px; min-width: 0; }
 .user span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40vw; }
 main { max-width: 640px; margin: 0 auto; padding: 16px; }

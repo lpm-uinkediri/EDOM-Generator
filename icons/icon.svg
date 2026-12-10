@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs>
+  <linearGradient id="latar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f6e49"/><stop offset="1" stop-color="#094a32"/></linearGradient>
+  <filter id="bayang" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity=".28"/></filter>
+</defs><rect width="512" height="512" rx="112" fill="url(#latar)"/><g transform="translate(256 256) scale(1.0) translate(-256 -256)">
+  <g filter="url(#bayang)">
+    <path d="M150 88 H330 L386 144 V408 a22 22 0 0 1 -22 22 H150 a22 22 0 0 1 -22 -22 V110 a22 22 0 0 1 22 -22 Z" fill="#ffffff"/>
+  </g>
+  <path d="M330 88 V122 a22 22 0 0 0 22 22 H386 Z" fill="#cfe6da"/>
+  <polygon points="176.0,143.0 180.0,152.5 190.3,153.4 182.4,160.1 184.8,170.1 176.0,164.8 167.2,170.1 169.6,160.1 161.7,153.4 172.0,152.5" fill="#f2b705"/><polygon points="216.0,143.0 220.0,152.5 230.3,153.4 222.4,160.1 224.8,170.1 216.0,164.8 207.2,170.1 209.6,160.1 201.7,153.4 212.0,152.5" fill="#f2b705"/><polygon points="256.0,143.0 260.0,152.5 270.3,153.4 262.4,160.1 264.8,170.1 256.0,164.8 247.2,170.1 249.6,160.1 241.7,153.4 252.0,152.5" fill="#f2b705"/><polygon points="296.0,143.0 300.0,152.5 310.3,153.4 302.4,160.1 304.8,170.1 296.0,164.8 287.2,170.1 289.6,160.1 281.7,153.4 292.0,152.5" fill="#f2b705"/><polygon points="336.0,143.0 340.0,152.5 350.3,153.4 342.4,160.1 344.8,170.1 336.0,164.8 327.2,170.1 329.6,160.1 321.7,153.4 332.0,152.5" fill="#f2b705"/>
+  <line x1="160" y1="196" x2="352" y2="196" stroke="#e3ece7" stroke-width="6" stroke-linecap="round"/>
+  <rect x="160" y="258" width="28" height="78" rx="6" fill="#7cc49a"/><rect x="200" y="216" width="28" height="120" rx="6" fill="#2f9e68"/><rect x="240" y="240" width="28" height="96" rx="6" fill="#1b7a4d"/><rect x="280" y="186" width="28" height="150" rx="6" fill="#0b5e3f"/>
+  <line x1="152" y1="340" x2="300" y2="340" stroke="#9db5a8" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="372" cy="384" r="62" fill="#f2b705" stroke="#ffffff" stroke-width="10"/>
+  <path d="M372 342 C376 366 382 374 406 384 C382 394 376 402 372 426 C368 402 362 394 338 384 C362 374 368 366 372 342 Z" fill="#ffffff"/>
+</g></svg>

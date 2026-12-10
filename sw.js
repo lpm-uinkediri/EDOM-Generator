@@ -1,7 +1,7 @@
 // Cache tampilan aplikasi agar cepat dibuka & bisa dipasang. Panggilan API tidak di-cache.
-const CACHE = 'edom-lpm-v7';
+const CACHE = 'edom-lpm-v8';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'parser.js', 'manifest.webmanifest',
-  'icons/icon-192.png', 'icons/icon-512.png'];
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
