@@ -19,70 +19,31 @@
         <small>UIN Syekh Wasil Kediri</small>
       </div>
     </div>
-    <div id="userBox" class="user" hidden>
-      <span id="userName"></span>
-      <button id="btnLogout" class="link">Keluar</button>
-    </div>
   </header>
 
   <main>
-    <!-- ================= LOGIN ================= -->
-    <section id="viewLogin" class="card narrow" hidden>
-      <h1>Masuk</h1>
-      <p class="muted">Khusus admin LPM. Kode masuk dikirim ke email Anda.</p>
-      <form id="formEmail">
-        <label>Email
-          <input id="email" type="email" autocomplete="email" inputmode="email" required>
-        </label>
-        <button type="submit" id="btnKode" class="primary block">Kirim kode</button>
-      </form>
-      <form id="formKode" hidden>
-        <p class="muted small" id="infoKode"></p>
-        <label>Kode 6 angka
-          <input id="kode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
-        </label>
-        <button type="submit" id="btnMasuk" class="primary block">Masuk</button>
-        <button type="button" id="btnGantiEmail" class="ghost block-link">Ganti email / kirim ulang kode</button>
-      </form>
-      <div id="loginMsg" class="msg"></div>
-    </section>
-
     <!-- ================= APLIKASI ================= -->
-    <div id="viewApp" hidden>
+    <div id="viewApp">
       <nav class="tabs" role="tablist">
-        <button class="tab active" data-tab="tabData">Tarik Data</button>
+        <button class="tab active" data-tab="tabData">Data</button>
         <button class="tab" data-tab="tabLaporan">Laporan</button>
         <button class="tab" data-tab="tabPengaturan">Pengaturan</button>
       </nav>
 
-      <!-- TARIK DATA -->
+      <!-- DATA -->
       <div id="tabData" class="tabpane">
         <section class="card periode">
-          <h2>Tarik dari SIAKAD (laptop)</h2>
-          <p class="muted small">Pakai bookmark <strong>Kirim ke EDOM</strong> di tab SIAKAD yang sudah login sebagai
-            Admin LPM. Data diambil dengan sesi SIAKAD Anda sendiri.</p>
-          <div id="bmArea"></div>
-        </section>
-
-        <section class="card">
-          <h2>Unggah file export SIAKAD</h2>
-          <p class="muted small">Di SIAKAD: Laporan › Rekap Hasil Kuesioner Dosen, Program Studi <em>UIN KEDIRI</em>,
-            Format <em>EXCEL</em> atau <em>HTML</em>. Periode dibaca otomatis dari file.</p>
+          <h2>Unggah file dari SIAKAD</h2>
+          <ol class="langkah">
+            <li>SIAKAD › Laporan › <strong>Rekap Hasil Kuesioner Dosen</strong>.</li>
+            <li>Pilih periode, Program Studi <em>UIN KEDIRI</em> (atau fakultas/prodi), Format <strong>EXCEL</strong>, lalu Tampilkan.</li>
+            <li>Unggah file hasil unduhan tanpa diganti namanya, mis. <code>20261210142104_-_rekap_kuesioner_per_dosen.xls</code>.</li>
+          </ol>
           <label>File laporan
-            <input id="fileRekap" type="file" accept=".xls,.html,.htm,text/html,application/vnd.ms-excel">
+            <input id="fileRekap" type="file" accept=".xls,application/vnd.ms-excel">
           </label>
-          <div class="row2">
-            <label>Semester
-              <select id="semester">
-                <option>Gasal</option>
-                <option>Genap</option>
-              </select>
-            </label>
-            <label>Tahun ajaran
-              <select id="tahun"></select>
-            </label>
-          </div>
-          <button id="btnUnggah" class="primary block" disabled>Kirim data</button>
+          <dl id="pratinjau" class="pratinjau" hidden></dl>
+          <button id="btnUnggah" class="primary block" disabled>Simpan data</button>
           <div id="ambilMsg" class="msg"></div>
         </section>
 

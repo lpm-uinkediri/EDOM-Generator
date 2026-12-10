@@ -1,6 +1,5 @@
 /**
  * Pembaca laporan "Rekap Kuesioner Per Dosen" SIAKAD.
- * Dipakai bersama oleh aplikasi (unggah file) dan bookmarklet (kirim.js).
  * Input: HTML laporan (format HTML atau file .xls export SIAKAD yang isinya HTML).
  */
 (function (global) {
@@ -32,7 +31,26 @@
         rataRata: nilai[20]
       });
     });
-    return { rows: rows, periode: bacaPeriode(teks(doc.body || doc.documentElement)) };
+    const semua = teks(doc.body || doc.documentElement);
+    return { rows: rows, periode: bacaPeriode(semua), cakupan: bacaCakupan(semua) };
+  }
+
+  /** "Perguruan Tinggi : UIN KEDIRI" / "Fakultas : ..." / "Program Studi : ..." */
+  function bacaCakupan(s) {
+    const m = String(s).match(/(Perguruan Tinggi|Fakultas|Program Studi)\s*:\s*(.+?)\s+Periode\s*:/i);
+    if (!m) return null;
+    const jenis = ['Perguruan Tinggi', 'Fakultas', 'Program Studi'].find(function (j) { return j.toLowerCase() === m[1].toLowerCase(); });
+    return { jenis: jenis, nama: m[2].trim() };
+  }
+
+  /**
+   * Nama file unduhan SIAKAD: "20261210142104_-_rekap_kuesioner_per_dosen.xls"
+   * (akhiran " (1)" dari browser diterima). Return waktu ekspor (WIB) atau null.
+   */
+  function bacaNamaFile(nama) {
+    const m = String(nama).match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})_-_rekap_kuesioner_per_dosen(?: \(\d+\))?\.xls$/);
+    if (!m) return null;
+    return new Date(m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] + ':' + m[6] + '+07:00');
   }
 
   /** Cari "Periode : 2025/2026 Genap" di kepala laporan */
@@ -43,5 +61,5 @@
     return { idperiode: m[1] + (sem === 'Gasal' ? '1' : '2'), label: sem + ' ' + m[1] + '/' + m[2] };
   }
 
-  global.EdomParser = { parseRekap: parseRekap, bacaPeriode: bacaPeriode };
+  global.EdomParser = { parseRekap: parseRekap, bacaPeriode: bacaPeriode, bacaCakupan: bacaCakupan, bacaNamaFile: bacaNamaFile };
 })(typeof window !== 'undefined' ? window : this);

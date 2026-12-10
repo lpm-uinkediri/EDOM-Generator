@@ -2,18 +2,11 @@
   'use strict';
 
   const $ = (id) => document.getElementById(id);
-  const state = { token: null, fakultas: [], email: '' };
-
-  // ---------------- Penyimpanan token (aman bila storage diblokir) ----------------
-  const store = {
-    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* abaikan */ } },
-    del(k) { try { localStorage.removeItem(k); } catch (e) { /* abaikan */ } }
-  };
+  const state = { fakultas: [] };
 
   // ---------------- Panggil API Apps Script ----------------
   async function api(action, data) {
-    const body = JSON.stringify(Object.assign({ action, token: state.token }, data || {}));
+    const body = JSON.stringify(Object.assign({ action }, data || {}));
     let res;
     try {
       // text/plain = "simple request": tidak memicu preflight CORS di Apps Script
@@ -23,13 +16,7 @@
     }
     let json;
     try { json = await res.json(); } catch (e) { throw new Error('Respons server tidak valid.'); }
-    if (!json.ok) {
-      if (json.kode === 'SESI_HABIS' || json.kode === 'BELUM_LOGIN') {
-        keluar(json.error);
-        throw new Error(json.error);
-      }
-      throw new Error(json.error || 'Terjadi kesalahan.');
-    }
+    if (!json.ok) throw new Error(json.error || 'Terjadi kesalahan.');
     return json.data;
   }
 
@@ -54,94 +41,29 @@
   }
 
   // ---------------- Periode & format ----------------
-  function isiPeriodeDefault() {
-    const now = new Date();
-    const tahunIni = now.getFullYear();
-    const sel = $('tahun');
-    for (let t = tahunIni; t >= tahunIni - 8; t--) {
-      sel.append(el('option', { value: t, text: t + '/' + (t + 1) }));
-    }
-    // Jan–Jul: Gasal tahun lalu sudah selesai; Agu–Des: Genap tahun lalu sudah selesai
-    $('semester').value = now.getMonth() + 1 <= 7 ? 'Gasal' : 'Genap';
-    sel.value = tahunIni - 1;
-    const hariIni = now.toISOString().slice(0, 10);
+  function isiTanggalDefault() {
+    const hariIni = new Date().toISOString().slice(0, 10);
     ['tglMulai', 'tglSelesai', 'tglPengesahan'].forEach((id) => { $(id).value = hariIni; });
   }
 
-  function periode() {
-    return { semester: $('semester').value, tahun: parseInt($('tahun').value, 10) };
-  }
-
   /** ISO -> "10 Des 2026, 10.45 WIB" */
-  function waktuWib(iso) {
+  function waktuWib(iso, detik) {
     if (!iso) return '-';
     try {
       return new Date(iso).toLocaleString('id-ID', {
-        timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+        second: detik ? '2-digit' : undefined
       }) + ' WIB';
     } catch (e) { return iso; }
   }
 
   const ANGKA = (v) => (v === '' || v == null ? '-' : Number(v).toFixed(4));
 
-  // ---------------- Login (kode via email) ----------------
-  function langkahEmail() {
-    $('formEmail').hidden = false;
-    $('formKode').hidden = true;
-    $('kode').value = '';
-  }
-
-  async function mintaKode(ev) {
-    ev.preventDefault();
-    pesan('loginMsg', '');
-    $('btnKode').disabled = true;
-    try {
-      const d = await api('mintaKode', { email: $('email').value.trim() });
-      store.set('edomEmail', d.email);
-      $('infoKode').textContent = 'Kode dikirim ke ' + d.email + ' (berlaku ' + d.berlakuMenit + ' menit). Periksa juga folder Spam.';
-      $('formEmail').hidden = true;
-      $('formKode').hidden = false;
-      $('kode').focus();
-    } catch (e) {
-      pesan('loginMsg', e.message, 'err');
-    } finally {
-      $('btnKode').disabled = false;
-    }
-  }
-
-  async function login(ev) {
-    ev.preventDefault();
-    pesan('loginMsg', '');
-    $('btnMasuk').disabled = true;
-    try {
-      const d = await api('masuk', { email: $('email').value.trim(), kode: $('kode').value.trim() });
-      state.token = d.token;
-      store.set('edomToken', d.token);
-      await masuk();
-    } catch (e) {
-      pesan('loginMsg', e.message, 'err');
-    } finally {
-      $('btnMasuk').disabled = false;
-    }
-  }
-
-  function keluar(alasan) {
-    if (state.token && !alasan) api('logout').catch(() => {});
-    state.token = null;
-    store.del('edomToken');
-    $('viewApp').hidden = true;
-    $('userBox').hidden = true;
-    $('viewLogin').hidden = false;
-    $('email').value = store.get('edomEmail') || '';
-    langkahEmail();
-    pesan('loginMsg', alasan || '', alasan ? 'err' : '');
-  }
-
-  async function masuk() {
+  // ---------------- Muat awal ----------------
+  async function muatAwal() {
     sibuk('Memuat…');
     try {
       const d = await api('init');
-      $('userName').textContent = d.nama;
       $('linkSheet').href = d.spreadsheetUrl;
       state.fakultas = d.fakultas;
       const sel = $('fakultas');
@@ -149,11 +71,8 @@
       d.fakultas.forEach((f) => sel.append(el('option', { value: f, text: f })));
       sel.append(el('option', { value: '__semua__', text: 'Semua fakultas (' + d.fakultas.length + ' laporan)' }));
       tampilkanData(d.dataTersimpan);
-      state.email = d.email;
-      tampilkanBookmarklet(d.kunci);
-      $('viewLogin').hidden = true;
-      $('viewApp').hidden = false;
-      $('userBox').hidden = false;
+    } catch (e) {
+      pesan('ambilMsg', e.message, 'err');
     } finally {
       sibuk(null);
     }
@@ -164,13 +83,13 @@
     state.dataTersimpan = list;
     const ul = $('listData');
     ul.innerHTML = '';
-    if (!list.length) ul.append(el('li', { class: 'muted', text: 'Belum ada data. Tarik data terlebih dahulu.' }));
+    if (!list.length) ul.append(el('li', { class: 'muted', text: 'Belum ada data. Unggah file dari SIAKAD terlebih dahulu.' }));
     list.forEach((x) => {
       const btn = el('button', { type: 'button', text: 'Lihat data' });
       btn.addEventListener('click', () => lihatData(x.idperiode));
-      const info = 'Ditarik ' + waktuWib(x.waktu) + (x.oleh ? ' oleh ' + x.oleh : '') +
-        (x.sumber ? ' (' + x.sumber + ')' : '') +
-        (x.kali > 1 ? ' · ' + x.kali + '× penarikan' : '');
+      const info = (x.waktuEkspor ? 'Ekspor SIAKAD ' + waktuWib(x.waktuEkspor, true) + ' · ' : '') +
+        'diunggah ' + waktuWib(x.waktuUnggah) + (x.cakupan ? ' · ' + x.cakupan : '') +
+        (x.kali > 1 ? ' · ' + x.kali + '× unggah' : '');
       ul.append(el('li', { class: 'item-data' },
         el('div', {}, el('strong', { text: x.label + ' — ' + x.jumlah + ' dosen' }), el('small', { text: info })),
         btn));
@@ -180,7 +99,7 @@
     const sel = $('periodeLaporan');
     const lama = sel.value;
     sel.innerHTML = '';
-    if (!list.length) sel.append(el('option', { value: '', text: 'Belum ada data — tarik data dulu' }));
+    if (!list.length) sel.append(el('option', { value: '', text: 'Belum ada data — unggah file dulu' }));
     list.forEach((x) => sel.append(el('option', { value: x.idperiode, text: x.label })));
     if (lama && list.some((x) => x.idperiode === lama)) sel.value = lama;
     infoPeriodeLaporan();
@@ -189,81 +108,44 @@
   function infoPeriodeLaporan() {
     const x = (state.dataTersimpan || []).find((d) => d.idperiode === $('periodeLaporan').value);
     $('periodeLaporanInfo').textContent = x
-      ? x.jumlah + ' dosen · data ditarik ' + waktuWib(x.waktu) + (x.oleh ? ' oleh ' + x.oleh : '')
+      ? x.jumlah + ' dosen · ekspor SIAKAD ' + waktuWib(x.waktuEkspor || x.waktuUnggah, true)
       : '';
     $('btnGenerate').disabled = !x;
   }
 
-  // ---------------- Bookmarklet ----------------
-  function baseApp() { return location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, ''); }
-
-  function kodeBookmarklet(kunci) {
-    return "javascript:(function(){window.EDOM_KUNCI='" + kunci + "';window.EDOM_API='" + window.EDOM_API_URL +
-      "';var s=document.createElement('script');s.src='" + baseApp() + "kirim.js?v='+Date.now();document.body.appendChild(s);})();";
-  }
-
-  /** info = {ada, dibuat} dari server; kunci mentah hanya ada di perangkat yang membuatnya */
-  function tampilkanBookmarklet(info) {
-    const area = $('bmArea');
-    area.innerHTML = '';
-    const simpan = store.get('edomKunci:' + state.email);
-    const btnBuat = el('button', { type: 'button', class: 'primary block', text: 'Buat bookmarklet' });
-    btnBuat.addEventListener('click', buatBookmarklet);
-
-    if (simpan && info && info.ada) {
-      const a = el('a', { class: 'bm-link', href: kodeBookmarklet(simpan), title: 'Seret ke bookmarks bar' }, 'Kirim ke EDOM');
-      a.addEventListener('click', (e) => { e.preventDefault(); pesan('bmMsg', 'Jangan diklik di sini: seret tombol kuning ke bookmarks bar, lalu klik dari tab SIAKAD.', 'err'); });
-      const ol = el('ol', { class: 'langkah' },
-        el('li', { text: 'Seret tombol kuning ke bookmarks bar Chrome (Ctrl+Shift+B untuk menampilkannya).' }),
-        el('li', { text: 'Buka SIAKAD, login dan pilih role Admin LPM.' }),
-        el('li', { text: 'Klik bookmark "Kirim ke EDOM", pilih periode, lalu Kirim.' }),
-        el('li', { text: 'Kembali ke sini dan tekan ↻ pada Data tersimpan.' }));
-      const ulang = el('button', { type: 'button', class: 'ghost block-link', text: 'Buat ulang (bookmark lama tidak berlaku)' });
-      ulang.addEventListener('click', buatBookmarklet);
-      area.append(a, ol, el('p', { class: 'kecil-teks', text: 'Bookmark ini berisi kunci pribadi Anda. Jangan dibagikan.' }), ulang,
-        el('div', { id: 'bmMsg', class: 'msg' }));
-      return;
-    }
-    if (info && info.ada) {
-      area.append(el('p', { class: 'muted small', text: 'Bookmarklet Anda dibuat ' + waktuWib(info.dibuat) +
-        '. Jika sudah terpasang di browser, langsung pakai saja. Untuk memasang di perangkat ini, buat ulang (bookmark lama tidak berlaku).' }));
-      btnBuat.textContent = 'Buat ulang bookmarklet';
-    }
-    area.append(btnBuat, el('div', { id: 'bmMsg', class: 'msg' }));
-  }
-
-  async function buatBookmarklet() {
-    sibuk('Membuat bookmarklet…');
-    try {
-      const d = await api('buatKunci');
-      store.set('edomKunci:' + state.email, d.kunci);
-      tampilkanBookmarklet({ ada: true });
-    } catch (e) {
-      pesan('bmMsg', e.message, 'err');
-    } finally {
-      sibuk(null);
-    }
-  }
-
   // ---------------- Unggah file export SIAKAD ----------------
+  function baris(dl, label, nilai) { dl.append(el('dt', { text: label }), el('dd', { text: nilai })); }
+
   async function pilihFile() {
     pesan('ambilMsg', '');
     state.unggah = null;
     $('btnUnggah').disabled = true;
+    $('pratinjau').hidden = true;
     const f = $('fileRekap').files[0];
     if (!f) return;
     try {
-      const html = await f.text();
-      const hasil = window.EdomParser.parseRekap(html);
-      if (!hasil.rows.length) throw new Error('File ini bukan laporan Rekap Kuesioner Per Dosen, atau isinya kosong.');
-      state.unggah = hasil;
-      if (hasil.periode) {
-        const id = hasil.periode.idperiode;
-        $('semester').value = id.slice(4) === '1' ? 'Gasal' : 'Genap';
-        $('tahun').value = id.slice(0, 4);
+      const waktuEkspor = window.EdomParser.bacaNamaFile(f.name);
+      if (!waktuEkspor) {
+        throw new Error('Nama file harus persis hasil unduhan SIAKAD, mis. "20261210142104_-_rekap_kuesioner_per_dosen.xls".\n' +
+          'File yang dipilih: "' + f.name + '". Unduh ulang dari SIAKAD dan jangan diganti namanya.');
       }
-      pesan('ambilMsg', hasil.rows.length + ' dosen terbaca' +
-        (hasil.periode ? ' · periode ' + hasil.periode.label + ' (dari file)' : ' · periode tidak tertulis di file, pilih manual') + '.', 'ok');
+      const hasil = window.EdomParser.parseRekap(await f.text());
+      if (!hasil.rows.length) throw new Error('File ini bukan laporan Rekap Kuesioner Per Dosen, atau isinya kosong.');
+      if (!hasil.periode) throw new Error('Periode tidak terbaca dari file. Pastikan file asli dari SIAKAD.');
+      if (!hasil.cakupan) throw new Error('Cakupan (Perguruan Tinggi/Fakultas/Program Studi) tidak terbaca dari file.');
+      state.unggah = { namaFile: f.name, waktuEkspor, hasil };
+
+      const dl = $('pratinjau');
+      dl.innerHTML = '';
+      baris(dl, 'Periode', hasil.periode.label);
+      baris(dl, hasil.cakupan.jenis, hasil.cakupan.nama);
+      baris(dl, 'Ekspor SIAKAD', waktuWib(waktuEkspor.toISOString(), true));
+      baris(dl, 'Jumlah dosen', String(hasil.rows.length));
+      const ada = (state.dataTersimpan || []).find((x) => x.idperiode === hasil.periode.idperiode);
+      baris(dl, 'Akan', hasil.cakupan.jenis === 'Perguruan Tinggi'
+        ? (ada ? 'mengganti seluruh data ' + hasil.periode.label + ' (' + ada.jumlah + ' dosen)' : 'menyimpan data baru')
+        : 'mengganti data prodi yang ada di file saja');
+      dl.hidden = false;
       $('btnUnggah').disabled = false;
     } catch (e) {
       pesan('ambilMsg', e.message, 'err');
@@ -271,17 +153,14 @@
   }
 
   async function unggahData() {
-    if (!state.unggah) return;
-    const p = periode();
-    const idperiode = String(p.tahun) + (p.semester === 'Gasal' ? '1' : '2');
-    if (state.unggah.periode && state.unggah.periode.idperiode !== idperiode) {
-      pesan('ambilMsg', 'Periode pilihan tidak sama dengan periode di file (' + state.unggah.periode.label + ').', 'err');
-      return;
-    }
-    sibuk('Mengirim ' + state.unggah.rows.length + ' dosen…');
+    const u = state.unggah;
+    if (!u) return;
+    sibuk('Menyimpan ' + u.hasil.rows.length + ' dosen…');
     try {
-      const d = await api('kirimData', { idperiode, rows: state.unggah.rows });
-      let t = d.periode + ': ' + d.jumlah + ' dosen tersimpan (' + waktuWib(d.waktu) + ').\n' +
+      const d = await api('kirimData', {
+        namaFile: u.namaFile, idperiode: u.hasil.periode.idperiode, cakupan: u.hasil.cakupan, rows: u.hasil.rows
+      });
+      let t = d.periode + ': ' + d.jumlah + ' dosen tersimpan (ekspor SIAKAD ' + waktuWib(d.waktuEkspor, true) + ').\n' +
         Object.entries(d.perFakultas).map(([f, n]) => '• ' + f + ': ' + n).join('\n');
       const asing = Object.entries(d.tidakDikenal);
       if (asing.length) {
@@ -291,6 +170,7 @@
       pesan('ambilMsg', t, asing.length ? 'err' : 'ok');
       tampilkanData(d.dataTersimpan);
       $('fileRekap').value = '';
+      $('pratinjau').hidden = true;
       state.unggah = null;
       $('btnUnggah').disabled = true;
     } catch (e) {
@@ -379,7 +259,6 @@
           el('a', { href: d.docUrl, target: '_blank', rel: 'noopener', text: 'Google Doc' }));
       } catch (e) {
         li.append(el('span', { class: 'err', text: e.message }));
-        if (!state.token) break;
       }
     }
     sibuk(null);
@@ -454,31 +333,19 @@
   }
 
   // ---------------- Mulai ----------------
-  document.addEventListener('DOMContentLoaded', async () => {
-    isiPeriodeDefault();
+  document.addEventListener('DOMContentLoaded', () => {
+    isiTanggalDefault();
+    $('fileRekap').addEventListener('change', pilihFile);
+    $('btnUnggah').addEventListener('click', unggahData);
+    $('btnMuatUlang').addEventListener('click', muatUlangData);
     $('periodeLaporan').addEventListener('change', infoPeriodeLaporan);
     $('cariDosen').addEventListener('input', renderTabel);
     $('filterFakultas').addEventListener('change', renderTabel);
     $('btnTutupLihat').addEventListener('click', () => { $('cardLihat').hidden = true; state.lihat = null; });
-    $('formEmail').addEventListener('submit', mintaKode);
-    $('formKode').addEventListener('submit', login);
-    $('btnGantiEmail').addEventListener('click', langkahEmail);
-    $('fileRekap').addEventListener('change', pilihFile);
-    $('btnUnggah').addEventListener('click', unggahData);
-    $('btnMuatUlang').addEventListener('click', muatUlangData);
-    $('btnLogout').addEventListener('click', () => keluar());
     $('btnGenerate').addEventListener('click', generate);
     $('formSetting').addEventListener('submit', simpanPengaturan);
     document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => bukaTab(b.dataset.tab)));
-
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-
-    state.token = store.get('edomToken');
-    if (state.token) {
-      try { await masuk(); return; } catch (e) {
-        if (!$('viewLogin').hidden) return; // api() sudah mengarahkan ke login
-      }
-    }
-    keluar();
+    muatAwal();
   });
 })();

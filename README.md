@@ -8,21 +8,22 @@ pengambilan data, dan pembuatan laporan — dijalankan oleh web app Google Apps 
 yang alamatnya diatur di `config.js`.
 
 ## Fitur
-1. **Masuk** dengan kode sekali pakai yang dikirim ke email admin (daftar admin ada di sheet `Admin`).
-2. **Tarik Data**, dua cara:
-   - **Bookmarklet "Kirim ke EDOM"** (laptop): login SIAKAD seperti biasa sebagai Admin LPM, klik bookmark,
-     pilih periode, Kirim. Data diambil dengan sesi SIAKAD Anda sendiri; aplikasi tidak pernah menerima password SIAKAD.
-   - **Unggah file** export Rekap Kuesioner Per Dosen (format Excel/HTML). Periode dibaca otomatis dari file.
-   Setiap kiriman dicatat (waktu, pengirim, sumber); data tiap periode bisa dilihat, dicari, dan disaring per fakultas.
-3. **Laporan**: pilih periode yang sudah ditarik, fakultas (atau semua), isi tanggal, *Buat laporan PDF*.
-4. **Pengaturan**: target nilai institusi, penandatangan, logo/cap/TTD, folder output, warna grafik per fakultas.
+1. **Data**: unggah file *Rekap Hasil Kuesioner Dosen* dari SIAKAD (Format EXCEL) **tanpa diganti namanya**,
+   mis. `20261210142104_-_rekap_kuesioner_per_dosen.xls`.
+   - Periode dan cakupan (Perguruan Tinggi/Fakultas/Program Studi) dibaca dari isi file; dengan atau tanpa KOP sama saja.
+   - Waktu ekspor diambil dari nama file (`20261210142104` = 10 Des 2026 14.21.04 WIB) dan dicatat bersama waktu unggah.
+   - File cakupan *UIN KEDIRI* mengganti seluruh data periode itu; file fakultas/prodi hanya mengganti prodi yang ada di file.
+   - Data tiap periode bisa dilihat, dicari, dan disaring per fakultas.
+2. **Laporan**: pilih periode yang sudah diunggah, fakultas (atau semua), isi tanggal, *Buat laporan PDF*.
+3. **Pengaturan**: target nilai institusi, penandatangan, logo/cap/TTD, folder output, warna grafik per fakultas.
+
+Saat ini aplikasi **tanpa login**: siapa pun yang tahu alamatnya bisa mengunggah data dan membuat laporan.
 
 ## Berkas
 | Berkas | Fungsi |
 |---|---|
 | `index.html`, `style.css`, `app.js` | Tampilan dan logika aplikasi |
-| `parser.js` | Pembaca tabel laporan SIAKAD (dipakai aplikasi dan bookmarklet) |
-| `kirim.js` | Skrip bookmarklet yang berjalan di tab SIAKAD |
+| `parser.js` | Pembaca file laporan SIAKAD (tabel, periode, cakupan, waktu dari nama file) |
 | `config.js` | Alamat web app Apps Script (`.../exec`) |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Agar bisa dipasang di HP (PWA) |
 
