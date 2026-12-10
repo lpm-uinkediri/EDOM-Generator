@@ -44,11 +44,12 @@
   }
 
   /**
-   * Nama file unduhan SIAKAD: "20261210142104_-_rekap_kuesioner_per_dosen.xls"
+   * Nama file unduhan SIAKAD: "20261210142104 - rekap_kuesioner_per_dosen.xls"
+   * (bentuk "_-_" juga diterima, karena sebagian sistem mengganti spasi dengan garis bawah)
    * (akhiran " (1)" dari browser diterima). Return waktu ekspor (WIB) atau null.
    */
   function bacaNamaFile(nama) {
-    const m = String(nama).match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})_-_rekap_kuesioner_per_dosen(?: \(\d+\))?\.xls$/);
+    const m = String(nama).match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(?: - |_-_)rekap_kuesioner_per_dosen(?: ?\(\d+\))?\.xls$/i);
     if (!m) return null;
     return new Date(m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] + ':' + m[6] + '+07:00');
   }

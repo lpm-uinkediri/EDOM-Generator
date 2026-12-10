@@ -130,7 +130,7 @@
     try {
       const waktuEkspor = window.EdomParser.bacaNamaFile(f.name);
       if (!waktuEkspor) {
-        throw new Error('Nama file harus persis hasil unduhan SIAKAD, mis. "20261210142104_-_rekap_kuesioner_per_dosen.xls".\n' +
+        throw new Error('Nama file harus persis hasil unduhan SIAKAD, mis. "20261210142104 - rekap_kuesioner_per_dosen.xls".\n' +
           'File yang dipilih: "' + f.name + '". Unduh ulang dari SIAKAD dan jangan diganti namanya.');
       }
       const hasil = window.EdomParser.parseRekap(await f.text());
